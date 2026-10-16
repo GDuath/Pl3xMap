@@ -76,13 +76,27 @@ export function isset(obj: unknown): boolean {
     return obj !== null && typeof obj !== 'undefined';
 }
 
-export function getOrCreatePane(name: string): HTMLElement {
+export function getOrCreatePane(name: string, zIndex?: number): HTMLElement {
     const map: Pl3xMapLeafletMap = Pl3xMap.instance.map;
     let pane: HTMLElement | undefined = map.getPane(name);
     if (pane == null) {
         pane = map.createPane(name);
     }
+    if (isset(zIndex)) {
+        pane.style.zIndex = String(zIndex);
+    }
     return pane;
+}
+
+const paneRenderers: Map<string, L.Renderer> = new Map();
+
+export function getPaneRenderer(pane: string): L.Renderer {
+    let renderer: L.Renderer | undefined = paneRenderers.get(pane);
+    if (renderer == null) {
+        renderer = L.svg({pane});
+        paneRenderers.set(pane, renderer);
+    }
+    return renderer;
 }
 
 export function insertCss(css: string, layer: string): void {

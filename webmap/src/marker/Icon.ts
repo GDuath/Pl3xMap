@@ -56,10 +56,10 @@ export class Icon extends Marker {
         } as IconOptions;
 
         if (isset(data.pane)) {
-            const dom: HTMLElement = getOrCreatePane(data.pane);
+            getOrCreatePane(data.pane);
             options = {
                 ...options,
-                pane: dom.className.split(" ")[1].split("-")[1]
+                pane: data.pane
             };
         }
 

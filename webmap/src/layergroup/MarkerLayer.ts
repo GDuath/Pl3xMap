@@ -64,12 +64,11 @@ export class MarkerLayer extends L.LayerGroup {
         this._pane = pane;
         this._css = css;
 
-        this.setZIndex(zIndex);
-
-        if (isset(pane)) {
-            const dom: HTMLElement = getOrCreatePane(pane);
-            dom.style.zIndex = String(zIndex);
-            this.options.pane = dom.className.split("-")[1];
+        // z-index only exists on panes in Leaflet (LayerGroup#setZIndex only forwards to
+        // children that have one), so a layer's z-index is applied to its pane.
+        // Without a pane the z-index has no effect.
+        if (pane) {
+            getOrCreatePane(pane, zIndex);
         }
 
         if (isset(css)) {
@@ -190,6 +189,12 @@ export class MarkerLayer extends L.LayerGroup {
 
     private parseMarker(data: MarkerData): Marker | undefined {
         const options: MarkerOptions | undefined = isset(data.options) ? new MarkerOptions(data.options) : undefined;
+
+        // markers without their own pane inherit the layer's pane (and therefore its z-index)
+        const raw = data.data as unknown as { pane?: string };
+        if (this._pane && !raw.pane) {
+            raw.pane = this._pane;
+        }
 
         const type: ((type: Type) => Rectangle) | ((type: Type) => Polyline) | ((type: Type) => MultiPolyline) | ((type: Type) => Icon) | ((type: Type) => Polygon) | ((type: Type) => Circle) | ((type: Type) => MultiPolygon) | ((type: Type) => Ellipse) = MarkerLayer.TYPES[data.type as keyof typeof MarkerLayer.TYPES];
         const marker: Rectangle | Polyline | MultiPolyline | Icon | Polygon | Circle | MultiPolygon | Ellipse | undefined = type ? type(new Type(data.data as unknown[], options)) : undefined;
