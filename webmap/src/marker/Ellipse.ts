@@ -1,7 +1,7 @@
 import * as L from "leaflet";
 import {Marker, Type} from "./Marker";
 import {Point} from "../util/Point";
-import {getOrCreatePane, isset, pixelsToMeters, toCenteredLatLng} from "../util/Util";
+import {getOrCreatePane, getPaneRenderer, isset, pixelsToMeters, toCenteredLatLng} from "../util/Util";
 import "../lib/L.ellipse";
 
 interface EllipseOptions extends L.PolylineOptions {
@@ -24,10 +24,11 @@ export class Ellipse extends Marker {
         };
 
         if (isset(data.pane)) {
-            const dom: HTMLElement = getOrCreatePane(data.pane);
+            getOrCreatePane(data.pane);
             options = {
                 ...options,
-                pane: dom.className.split("-")[1]
+                pane: data.pane,
+                renderer: getPaneRenderer(data.pane)
             };
         }
 

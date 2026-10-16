@@ -27,10 +27,10 @@ export class Tooltip {
         if (isset(data.opacity)) props = {...props, opacity: data.opacity};
 
         if (isset(data.pane)) {
-            const dom: HTMLElement = getOrCreatePane(data.pane!);
+            getOrCreatePane(data.pane!);
             props = {
                 ...props,
-                pane: dom.className.split(" ")[1].split("-")[1]
+                pane: data.pane!
             };
         }
 
